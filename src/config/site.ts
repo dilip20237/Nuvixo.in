@@ -1,7 +1,7 @@
 
 export const siteConfig = {
   name: "NUVIXO",
-  logo: "/logo.png",
+  logo: "/logo.svg",
   tagline: "Content That Commands Attention",
   description: "We create high-impact videos, digital marketing strategies, and content that help brands grow faster in the digital world.",
   contact: {
