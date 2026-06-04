@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, Send, CheckCircle2 } from "lucide-react";
+import { X, Send, CheckCircle2, AlertCircle } from "lucide-react";
 import { siteConfig } from "@/config/site";
 
 interface ContactModalProps {
@@ -19,39 +19,51 @@ export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [error, setError] = useState("");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
+    setError("");
 
-    if (siteConfig.contact.formspreeId) {
+    const payload = {
+      access_key: siteConfig.contact.web3formsKey || "demo-mode",
+      subject: `New Enquiry from ${formData.name} — ${siteConfig.name}`,
+      from_name: siteConfig.name,
+      botcheck: false,
+      ...formData,
+    };
+
+    if (siteConfig.contact.web3formsKey) {
       try {
-        const response = await fetch(`https://formspree.io/f/${siteConfig.contact.formspreeId}`, {
+        const response = await fetch("https://api.web3forms.com/submit", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            "Accept": "application/json"
+            Accept: "application/json",
           },
-          body: JSON.stringify(formData),
+          body: JSON.stringify(payload),
         });
 
-        if (response.ok) {
+        const result = await response.json();
+
+        if (result.success) {
           setIsSubmitted(true);
           setTimeout(() => {
             setIsSubmitted(false);
             setFormData({ name: "", email: "", service: "video-editing", message: "" });
             onClose();
-          }, 2000);
+          }, 2500);
         } else {
-          alert("Error sending message. Please try again.");
+          setError(result.message || "Something went wrong. Please try again.");
         }
-      } catch (error) {
-        console.error("Submission error:", error);
+      } catch {
+        setError("Network error. Please check your connection and try again.");
       } finally {
         setIsSubmitting(false);
       }
     } else {
-      // Simulate API call
+      // Demo mode — no key configured yet
       setTimeout(() => {
         setIsSubmitting(false);
         setIsSubmitted(true);
@@ -59,8 +71,8 @@ export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
           setIsSubmitted(false);
           setFormData({ name: "", email: "", service: "video-editing", message: "" });
           onClose();
-        }, 2000);
-      }, 1500);
+        }, 2500);
+      }, 1200);
     }
   };
 
@@ -77,7 +89,7 @@ export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
             className="absolute inset-0 bg-[#0F0F0F]/80 backdrop-blur-md"
           />
 
-          {/* Modal Container */}
+          {/* Modal */}
           <motion.div
             initial={{ opacity: 0, scale: 0.95, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -85,7 +97,7 @@ export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
             transition={{ type: "spring", duration: 0.5 }}
             className="relative w-full max-w-lg glass rounded-2xl overflow-hidden border border-white/10 shadow-2xl z-10 bg-[#161616]/95"
           >
-            {/* Glow effect */}
+            {/* Glow */}
             <div className="absolute -top-24 -left-24 w-48 h-48 bg-blue-500/20 rounded-full blur-3xl pointer-events-none" />
 
             {/* Header */}
@@ -102,7 +114,7 @@ export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
               </button>
             </div>
 
-            {/* Content / Form */}
+            {/* Body */}
             <div className="p-6">
               {isSubmitted ? (
                 <motion.div
@@ -115,16 +127,21 @@ export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
                   </div>
                   <h4 className="text-lg font-bold text-white">Message Received!</h4>
                   <p className="text-sm text-white/60 max-w-xs mt-2">
-                    Thanks for reaching out. A strategy expert from our {siteConfig.name} team will connect with you shortly.
+                    Thanks for reaching out. A strategy expert from our {siteConfig.name} team
+                    will connect with you shortly.
                   </p>
                 </motion.div>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-4">
+                  {/* Hidden botcheck — required by Web3Forms */}
+                  <input type="checkbox" name="botcheck" className="hidden" style={{ display: "none" }} />
+
                   <div>
                     <label className="block text-xs font-semibold text-white/70 uppercase tracking-wider mb-2">
                       Full Name
                     </label>
                     <input
+                      id="contact-name"
                       type="text"
                       required
                       placeholder="John Doe"
@@ -139,6 +156,7 @@ export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
                       Email Address
                     </label>
                     <input
+                      id="contact-email"
                       type="email"
                       required
                       placeholder="john@example.com"
@@ -153,14 +171,15 @@ export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
                       Interested In
                     </label>
                     <select
+                      id="contact-service"
                       value={formData.service}
                       onChange={(e) => setFormData({ ...formData, service: e.target.value })}
                       className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-blue-500/50 focus:ring-1 focus:ring-blue-500/50 transition-all duration-200"
                     >
-                      <option value="video-editing" className="bg-[#161616]">Video Editing & Production</option>
-                      <option value="digital-marketing" className="bg-[#161616]">Digital Marketing & Strategy</option>
-                      <option value="content-creation" className="bg-[#161616]">Content Creation & Ideation</option>
-                      <option value="branding" className="bg-[#161616]">Branding & Creative Services</option>
+                      <option value="video-editing" className="bg-[#161616]">Video Editing &amp; Production</option>
+                      <option value="digital-marketing" className="bg-[#161616]">Digital Marketing &amp; Strategy</option>
+                      <option value="content-creation" className="bg-[#161616]">Content Creation &amp; Ideation</option>
+                      <option value="branding" className="bg-[#161616]">Branding &amp; Creative Services</option>
                     </select>
                   </div>
 
@@ -169,6 +188,7 @@ export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
                       Brief Message
                     </label>
                     <textarea
+                      id="contact-message"
                       required
                       rows={3}
                       placeholder="Tell us about your requirements..."
@@ -178,10 +198,23 @@ export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
                     />
                   </div>
 
+                  {/* Error */}
+                  {error && (
+                    <motion.div
+                      initial={{ opacity: 0, y: -4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className="flex items-center gap-2 text-red-400 text-xs bg-red-500/10 border border-red-500/20 rounded-lg px-4 py-3"
+                    >
+                      <AlertCircle className="w-4 h-4 flex-shrink-0" />
+                      <span>{error}</span>
+                    </motion.div>
+                  )}
+
                   <button
+                    id="contact-submit"
                     type="submit"
                     disabled={isSubmitting}
-                    className="w-full mt-6 bg-white hover:bg-white/90 text-black font-semibold rounded-xl py-3 px-4 flex items-center justify-center gap-2 hover:gap-3 transition-all duration-300 disabled:opacity-55"
+                    className="w-full mt-2 bg-white hover:bg-white/90 text-black font-semibold rounded-xl py-3 px-4 flex items-center justify-center gap-2 hover:gap-3 transition-all duration-300 disabled:opacity-55"
                   >
                     {isSubmitting ? (
                       <span className="w-5 h-5 border-2 border-black border-t-transparent rounded-full animate-spin" />
@@ -192,6 +225,21 @@ export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
                       </>
                     )}
                   </button>
+
+                  {!siteConfig.contact.web3formsKey && (
+                    <p className="text-center text-[10px] text-white/30 mt-1">
+                      Demo mode — add your{" "}
+                      <a
+                        href="https://web3forms.com"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-blue-400 hover:underline"
+                      >
+                        Web3Forms key
+                      </a>{" "}
+                      in <code className="opacity-70">site.ts</code> to activate email delivery.
+                    </p>
+                  )}
                 </form>
               )}
             </div>

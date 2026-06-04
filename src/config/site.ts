@@ -8,7 +8,11 @@ export const siteConfig = {
     email: "hello@nuvixo.com",
     phone: "+916303642968",
     address: "Chittoor, Andhra Pradesh, India",
-    formspreeId: "", // Insert your Formspree Form ID here (e.g. 'mqkrpvzp') to activate emails
+    // Web3Forms — get your free Access Key at https://web3forms.com
+    web3formsKey: "9a6f7e50-0a40-48cb-9108-e00c344ec8c7", // e.g. "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+    // Cal.com — get your free account at https://cal.com
+    calUsername: "",     // e.g. "dilip-nuvixo"  ← paste your cal.com username here
+    calEventSlug: "discovery-call", // your event's URL slug in Cal.com
   },
   socials: {
     instagram: "https://www.instagram.com/nuvixo.media?igsh=eDlpNXhjaTIxZzY0",
