@@ -5,14 +5,13 @@ export const siteConfig = {
   tagline: "Content That Commands Attention",
   description: "We create high-impact videos, digital marketing strategies, and content that help brands grow faster in the digital world.",
   contact: {
-    email: "hello@nuvixo.com",
+    email: "hello@nuvixo.in",
     phone: "+916303642968",
     address: "Chittoor, Andhra Pradesh, India",
     // Web3Forms — get your free Access Key at https://web3forms.com
-    web3formsKey: "9a6f7e50-0a40-48cb-9108-e00c344ec8c7", // e.g. "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
-    // Cal.com — get your free account at https://cal.com
-    calUsername: "dilip-dinesh-z3s5nc",     // e.g. "dilip-nuvixo"  ← paste your cal.com username here
-    calEventSlug: "30min", // your event's URL slug in Cal.com
+    web3formsKey: "9a6f7e50-0a40-48cb-9108-e00c344ec8c7",
+    calUsername: "dilip-dinesh-z3s5nc",
+    calEventSlug: "30min",
   },
   socials: {
     instagram: "https://www.instagram.com/nuvixo.media?igsh=eDlpNXhjaTIxZzY0",

@@ -5,7 +5,7 @@ import { Mail, Phone, MapPin, Twitter, Youtube, Instagram, Linkedin } from "luci
 import { siteConfig } from "@/config/site";
 
 interface FooterProps {
-  onOpenContact: () => void;
+  onOpenContact?: () => void;
 }
 
 const WhatsappIcon = () => (

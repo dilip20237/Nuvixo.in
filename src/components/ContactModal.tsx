@@ -8,13 +8,14 @@ import { siteConfig } from "@/config/site";
 interface ContactModalProps {
   isOpen: boolean;
   onClose: () => void;
+  defaultService?: string;
 }
 
-export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
+export default function ContactModal({ isOpen, onClose, defaultService }: ContactModalProps) {
   const [formData, setFormData] = useState({
     name: "",
     email: "",
-    service: "video-editing",
+    service: defaultService || "video-editing",
     message: "",
   });
   const [isSubmitting, setIsSubmitting] = useState(false);

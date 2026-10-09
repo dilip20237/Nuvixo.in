@@ -1,25 +1,29 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Menu, X, ArrowUpRight } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Menu, X, ArrowUpRight, Sparkles, LayoutDashboard } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { siteConfig } from "@/config/site";
 
 interface NavbarProps {
-  onOpenContact: () => void;
+  onOpenContact?: () => void;
 }
 
 const navLinks = [
-  { name: "Home", href: "#home" },
-  { name: "Services", href: "#services" },
-  { name: "Work", href: "#work" },
-  { name: "About", href: "#about" },
-  { name: "Contact", href: "#contact" },
+  { name: "Home", href: "/" },
+  { name: "Services", href: "/services" },
+  { name: "AI Platform", href: "/dashboard" },
+  { name: "Portfolio", href: "/portfolio" },
+  { name: "Pricing", href: "/pricing" },
+  { name: "About", href: "/about" },
 ];
 
 export default function Navbar({ onOpenContact }: NavbarProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const pathname = usePathname();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -33,62 +37,65 @@ export default function Navbar({ onOpenContact }: NavbarProps) {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
-    e.preventDefault();
-    setIsOpen(false);
-    const element = document.querySelector(href);
-    if (element) {
-      const offset = 80; // height of sticky navbar
-      const bodyRect = document.body.getBoundingClientRect().top;
-      const elementRect = element.getBoundingClientRect().top;
-      const elementPosition = elementRect - bodyRect;
-      const offsetPosition = elementPosition - offset;
-
-      window.scrollTo({
-        top: offsetPosition,
-        behavior: "smooth",
-      });
-    }
-  };
-
   return (
     <header
       className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
         scrolled
-          ? "bg-[#0F0F0F]/80 backdrop-blur-md border-b border-white/5 py-4"
-          : "bg-transparent py-6"
+          ? "bg-[#0F0F0F]/90 backdrop-blur-md border-b border-white/10 py-3.5"
+          : "bg-transparent py-5"
       }`}
     >
       <div className="max-w-7xl mx-auto px-6 flex items-center justify-between">
         {/* Logo */}
-        <a href="#home" onClick={(e) => handleLinkClick(e, "#home")} className="flex items-center gap-2 text-xl font-black tracking-widest text-white hover:opacity-85 transition-all py-1">
+        <Link href="/" className="flex items-center gap-2 text-xl font-black tracking-widest text-white hover:opacity-90 transition-all">
           {siteConfig.logo ? (
-            <img src={siteConfig.logo} alt={siteConfig.name} className="h-12 md:h-14 w-auto object-contain" />
+            <img src={siteConfig.logo} alt={siteConfig.name} className="h-10 md:h-12 w-auto object-contain" />
           ) : (
-            siteConfig.name
+            <span className="text-xl font-extrabold tracking-wider bg-gradient-to-r from-white via-blue-200 to-purple-400 bg-clip-text text-transparent">
+              {siteConfig.name}
+            </span>
           )}
-        </a>
+          <span className="hidden sm:inline-block px-2 py-0.5 text-[10px] uppercase font-bold tracking-widest bg-blue-500/20 text-blue-400 border border-blue-500/30 rounded-full">
+            AI Platform
+          </span>
+        </Link>
 
         {/* Desktop Nav Links */}
-        <nav className="hidden md:flex items-center gap-8">
-          {navLinks.map((link) => (
-            <a
-              key={link.name}
-              href={link.href}
-              onClick={(e) => handleLinkClick(e, link.href)}
-              className="text-sm text-white/70 hover:text-white transition-colors duration-200 relative group font-medium"
-            >
-              {link.name}
-              <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-blue-500 transition-all duration-300 group-hover:w-full" />
-            </a>
-          ))}
+        <nav className="hidden md:flex items-center gap-7">
+          {navLinks.map((link) => {
+            const isActive = pathname === link.href;
+            return (
+              <Link
+                key={link.name}
+                href={link.href}
+                className={`text-sm transition-colors duration-200 relative group font-medium ${
+                  isActive ? "text-white font-semibold" : "text-white/70 hover:text-white"
+                }`}
+              >
+                {link.name}
+                <span
+                  className={`absolute bottom-0 left-0 h-0.5 bg-gradient-to-r from-blue-500 to-purple-500 transition-all duration-300 ${
+                    isActive ? "w-full" : "w-0 group-hover:w-full"
+                  }`}
+                />
+              </Link>
+            );
+          })}
         </nav>
 
-        {/* Desktop CTA */}
-        <div className="hidden md:block">
+        {/* Desktop Actions */}
+        <div className="hidden md:flex items-center gap-3">
+          <Link
+            href="/dashboard"
+            className="flex items-center gap-1.5 text-xs font-semibold text-purple-300 bg-purple-500/10 border border-purple-500/30 hover:bg-purple-500/20 px-3.5 py-2 rounded-full transition-all"
+          >
+            <Sparkles className="w-3.5 h-3.5 text-purple-400" />
+            <span>Launch Studio</span>
+          </Link>
+
           <button
             onClick={onOpenContact}
-            className="glass hover:bg-white hover:text-black hover:border-white text-white text-xs font-semibold uppercase tracking-wider py-2.5 px-5 rounded-full transition-all duration-300 flex items-center gap-1.5"
+            className="bg-white hover:bg-white/90 text-black text-xs font-bold uppercase tracking-wider py-2.5 px-4 rounded-full transition-all duration-300 flex items-center gap-1.5 shadow-lg shadow-white/5"
           >
             <span>Get Started</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
@@ -98,7 +105,7 @@ export default function Navbar({ onOpenContact }: NavbarProps) {
         {/* Mobile Toggle */}
         <button
           onClick={() => setIsOpen(!isOpen)}
-          className="md:hidden text-white hover:text-white/80 p-1 transition-all"
+          className="md:hidden text-white hover:text-white/80 p-1.5 transition-all rounded-lg bg-white/5"
         >
           {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
         </button>
@@ -111,25 +118,35 @@ export default function Navbar({ onOpenContact }: NavbarProps) {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "100vh" }}
             exit={{ opacity: 0, height: 0 }}
-            className="md:hidden fixed inset-0 top-[72px] bg-[#0F0F0F] z-30 flex flex-col p-8 border-t border-white/5"
+            className="md:hidden fixed inset-0 top-[65px] bg-[#0F0F0F] z-30 flex flex-col p-6 border-t border-white/10"
           >
-            <div className="flex flex-col gap-6 mt-8">
+            <div className="flex flex-col gap-5 mt-4">
               {navLinks.map((link) => (
-                <a
+                <Link
                   key={link.name}
                   href={link.href}
-                  onClick={(e) => handleLinkClick(e, link.href)}
-                  className="text-2xl font-bold text-white/85 hover:text-white transition-all"
+                  onClick={() => setIsOpen(false)}
+                  className="text-xl font-bold text-white/85 hover:text-white transition-all py-1 border-b border-white/5"
                 >
                   {link.name}
-                </a>
+                </Link>
               ))}
+
+              <Link
+                href="/dashboard"
+                onClick={() => setIsOpen(false)}
+                className="mt-4 bg-gradient-to-r from-blue-600 to-purple-600 text-white text-sm font-bold uppercase tracking-wider py-3 px-5 rounded-xl transition-all flex items-center justify-center gap-2"
+              >
+                <LayoutDashboard className="w-4 h-4" />
+                <span>Open AI Dashboard</span>
+              </Link>
+
               <button
                 onClick={() => {
                   setIsOpen(false);
-                  onOpenContact();
+                  if (onOpenContact) onOpenContact();
                 }}
-                className="mt-8 bg-white hover:bg-white/95 text-black text-sm font-bold uppercase tracking-wider py-4 px-6 rounded-xl transition-all duration-300 flex items-center justify-center gap-1.5"
+                className="bg-white text-black text-sm font-bold uppercase tracking-wider py-3 px-5 rounded-xl transition-all flex items-center justify-center gap-1.5"
               >
                 <span>Get Started</span>
                 <ArrowUpRight className="w-4 h-4" />
