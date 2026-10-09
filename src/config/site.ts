@@ -5,7 +5,7 @@ export const siteConfig = {
   tagline: "Content That Commands Attention",
   description: "We create high-impact videos, digital marketing strategies, and content that help brands grow faster in the digital world.",
   contact: {
-    email: "hello@nuvixo.in",
+    email: "dilip@nuvixo.in",
     phone: "+916303642968",
     address: "Chittoor, Andhra Pradesh, India",
     // Web3Forms — get your free Access Key at https://web3forms.com
